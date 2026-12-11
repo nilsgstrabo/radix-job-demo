@@ -168,7 +168,7 @@ public class ComputeServiceBase : IComputeService
         });
         
         JobScheduleDescription jobRequest = new JobScheduleDescription{ 
-            // Payload = payload,
+            Payload = payload,
             JobId = request.CustomJobName ?? "",
             BackoffLimit = request.BackoffLimit,
             TimeLimitSeconds = request.TimelimitSeconds,

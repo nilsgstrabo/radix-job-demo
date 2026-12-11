@@ -110,8 +110,8 @@ spec:
           port: 9090
       monitoringConfig:
         portName: metrics2
-      # payload:
-      #   path: "/compute/args"
+      payload:
+        path: "/compute/args"
       identity:
         azure:
           clientId: 5e48ca1f-a2bf-4dec-b96d-bbf8ce69f9f6
@@ -136,8 +136,8 @@ spec:
       backoffLimit: 0
       # runtime:
       #   nodeType: gpu-nvidia-1-v1
-      payload:
-        path: "/compute/args"
+      # payload:
+      #   path: "/compute/args"
       identity:
         azure:
           clientId: 5e48ca1f-a2bf-4dec-b96d-bbf8ce69f9f6
