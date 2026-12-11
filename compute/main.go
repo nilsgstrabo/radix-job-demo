@@ -109,18 +109,30 @@ func main() {
 
 	cfgBytes, err := os.ReadFile(cfgFile)
 	if err != nil {
-		logrus.Panicf("error reading config file : %v", err)
+		logrus.Errorf("error reading config file : %v", err)
 	}
 
 	logrus.Info(string(cfgBytes))
-	var config Config
-	logrus.Info(config)
-	if err := yaml.Unmarshal(cfgBytes, &config); err != nil {
-		logrus.Panicf("error unmarshal config file: %v", err)
+	config := Config{
+		Height: 600,
+		Width:  1050,
+		Top: MandelbrotCoordinate{
+			X: -2.5,
+			Y: -1,
+		},
+		Bottom: MandelbrotCoordinate{
+			X: 1,
+			Y: 1,
+		},
 	}
 
+	if len(cfgBytes) > 0 {
+		if err := yaml.Unmarshal(cfgBytes, &config); err != nil {
+			logrus.Panicf("error unmarshal config file: %v", err)
+		}
+	}
 	logrus.Infof("Config: %+v", config)
-	fmt.Print()
+
 	mandelbrot := Mandelbrot{
 		Height:      config.Height,
 		Width:       config.Width,
