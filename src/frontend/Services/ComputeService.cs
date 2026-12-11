@@ -33,13 +33,13 @@ public class ComputePayload
 }
 
 public class ComputeService1 : ComputeServiceBase {
-    public ComputeService1([FromKeyedServices("compute1")] IJobApi jobApi,[FromKeyedServices("compute1")] IBatchApi batchApi, ILogger<ComputeService2> logger) : base(jobApi, batchApi, logger)
+    public ComputeService1([FromKeyedServices("compute1")] IJobApi jobApi,[FromKeyedServices("compute1")] IBatchApi batchApi, ILogger<ComputeService2> logger) : base(jobApi, batchApi, logger, false)
     {
     }
 }
 
 public class ComputeService2 : ComputeServiceBase {
-    public ComputeService2([FromKeyedServices("compute2")] IJobApi jobApi,[FromKeyedServices("compute2")] IBatchApi batchApi, ILogger<ComputeService1> logger) : base(jobApi, batchApi, logger)
+    public ComputeService2([FromKeyedServices("compute2")] IJobApi jobApi,[FromKeyedServices("compute2")] IBatchApi batchApi, ILogger<ComputeService1> logger) : base(jobApi, batchApi, logger, true)
     {
     }
 }
@@ -50,11 +50,14 @@ public class ComputeServiceBase : IComputeService
     private readonly IJobApi _jobApi;
     private readonly IBatchApi _batchApi;
 
-    public ComputeServiceBase(IJobApi jobApi, IBatchApi batchApi, ILogger logger)
+private readonly bool _skipPayload;
+
+    public ComputeServiceBase(IJobApi jobApi, IBatchApi batchApi, ILogger logger, bool skipPayload)
     {
         _logger = logger;
         _jobApi = jobApi;
         _batchApi = batchApi;
+        _skipPayload = skipPayload;
     }
 
     public async Task<List<JobStatus>> GetJobs()
@@ -70,7 +73,6 @@ public class ComputeServiceBase : IComputeService
     public async Task<RadixJobClient.Model.JobStatus> CreateJob(JobRequest request)
     {
         var jobRequest = GetJobScheduleDescriptionFromJobRequest(request);
-        
         _logger.LogInformation("JobRequest: {0}", request);
         return await _jobApi.CreateJobAsync(jobRequest);
     }
@@ -173,7 +175,12 @@ public class ComputeServiceBase : IComputeService
             BackoffLimit = request.BackoffLimit,
             TimeLimitSeconds = request.TimelimitSeconds,
         };
-        
+
+        if (_skipPayload)
+        {
+            jobRequest.Payload = "";
+        }
+
         if (request.Cpu!=JobResourceEnum.Default || request.Memory!=JobResourceEnum.Default) {
             jobRequest.Resources=GetResources(request.Memory, request.Cpu);
         }
